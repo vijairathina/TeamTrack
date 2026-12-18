@@ -1,0 +1,40 @@
+# .NET / Visual Studio
+bin/
+obj/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+.vs/
+TestResults/
+*.trx
+*.coverage
+
+# Node / Vite / React Dashboard
+src/Dashboard/node_modules/
+src/Dashboard/dist/
+src/Dashboard/.vite/
+npm-debug.log*
+
+# Published Single-File Binaries & Installers
+dist/
+Installer/TeamTrack/*.exe
+Installer/TeamTrack/*.pdb
+Installer/*.exe
+
+# Environment & Secrets
+.env
+*.local
+device.dat
+queue.dat
+
+# Database Backups & Logs
+backups/
+*.sql.bak
+logs/
+*.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+.idea/

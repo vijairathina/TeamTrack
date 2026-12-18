@@ -1,0 +1,57 @@
+services:
+  postgres:
+    image: postgres:16-alpine
+    container_name: teamtrack-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-teamtrack}
+      POSTGRES_USER: ${POSTGRES_USER:-teamtrack_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-ChangeMe_StrongPostgresPassword123!}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-teamtrack_user} -d ${POSTGRES_DB:-teamtrack}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: src/Backend/TeamTrack.Api/Dockerfile
+    container_name: teamtrack-api
+    restart: unless-stopped
+    depends_on:
+      postgres:
+        condition: service_healthy
+    environment:
+      ASPNETCORE_ENVIRONMENT: ${ASPNETCORE_ENVIRONMENT:-Production}
+      ASPNETCORE_URLS: http://+:5050
+      ConnectionStrings__DefaultConnection: Host=postgres;Port=5432;Database=${POSTGRES_DB:-teamtrack};Username=${POSTGRES_USER:-teamtrack_user};Password=${POSTGRES_PASSWORD:-ChangeMe_StrongPostgresPassword123!}
+      Jwt__Secret: ${JWT_SECRET:-TeamTrack_SuperSecret_JWT_Signing_Key_AtLeast32CharsLong!}
+      Jwt__Issuer: ${JWT_ISSUER:-TeamTrack.Api}
+      Jwt__Audience: ${JWT_AUDIENCE:-TeamTrack.Clients}
+      Jwt__ExpiryMinutes: ${JWT_EXPIRY_MINUTES:-480}
+      SeedAdmin__Email: ${ADMIN_EMAIL:-admin@teamtrack.local}
+      SeedAdmin__Password: ${ADMIN_PASSWORD:-Admin@TeamTrack123!}
+      SeedDemoData: ${SEED_DEMO_DATA:-false}
+    ports:
+      - "${BACKEND_PORT:-5050}:5050"
+
+  dashboard:
+    build:
+      context: src/Dashboard
+      dockerfile: Dockerfile
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-http://localhost:5050}
+    container_name: teamtrack-dashboard
+    restart: unless-stopped
+    depends_on:
+      - api
+    ports:
+      - "3000:80"
+
+volumes:
+  pgdata:
