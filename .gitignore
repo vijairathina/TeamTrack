@@ -16,9 +16,8 @@ src/Dashboard/dist/
 src/Dashboard/.vite/
 npm-debug.log*
 
-# Published Single-File Binaries & Installers
+# Published Single-File Binaries & Installers (keep Installer/TeamTrack/TeamTrack.exe tracked)
 dist/
-Installer/TeamTrack/*.exe
 Installer/TeamTrack/*.pdb
 Installer/*.exe
 
